@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sektor-Wheel · Liquiditätsrotation</title>
+<meta name="description" content="Sektorrotation, Liquiditäts-Regime und Saisonalität als Rotationsrad (RRG-Prinzip). Täglich aktualisiert aus Sektor-ETF-Kursen und FRED-Daten.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section class="band top">
+ <div class="in">
+  <span class="stamp" id="stamp">Lade Daten …</span>
+  <h1 id="title">Sektor-Wheel</h1>
+  <div class="sw" role="group" aria-label="Region wählen">
+   <button data-r="usa">USA</button>
+   <button data-r="europa">Europa</button>
+   <button data-r="em">Emerging Markets</button>
+  </div>
+  <p class="lead" id="sub"></p>
+  <div class="score"><strong>Liquiditäts-Regime</strong><div class="meter"><i id="needle"></i></div><strong id="regime">–</strong></div>
+  <div class="regime" id="inds"></div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in main">
+  <div>
+   <h2>Rotationsrad: Wo fließt das Geld gerade hin?</h2>
+   <p class="note" id="rrgnote">Jedes Element relativ zur Benchmark der Region. Rechts = stärker als der Markt, oben = Stärke nimmt zu. Elemente wandern typischerweise im Uhrzeigersinn; der Schweif zeigt die letzten Wochen, der große Punkt die aktuelle Woche.</p>
+   <div class="ctl" role="group" aria-label="Schweiflänge"><span>Schweif:</span><button data-t="6">6 Wochen</button><button data-t="12">12 Wochen</button></div>
+   <svg id="rrg" role="img" aria-label="Rotationsrad"></svg>
+  </div>
+  <div>
+   <div id="clockbox">
+    <h3>Konjunkturuhr</h3>
+    <p class="note">Welche Sektoren in welcher Zyklusphase typischerweise vorne liegen. Der Zeiger zeigt, wo die aktuell starken Sektoren hindeuten (Schätzung aus dem Rad, kein Makro-Modell).</p>
+    <svg id="clock" style="height:300px" role="img" aria-label="Konjunkturuhr"></svg>
+    <p id="phase" style="margin-top:10px;font-weight:600"></p>
+   </div>
+   <h3 style="margin-top:18px">Nächste Kandidaten</h3>
+   <p class="note">Im Feld „Erholung“, sortiert nach Momentum: hier könnte Liquidität als Nächstes hinfließen.</p>
+   <ul class="list" id="next"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="in two">
+  <div>
+   <h2>Saisonalität</h2>
+   <p class="note" id="heatnote">Durchschnittliche Mehrrendite je Kalendermonat gegenüber der Benchmark. Aktueller Monat umrandet. Maus auf eine Zelle zeigt Trefferquote und Anzahl Jahre. Saisonalität ist nur Rückenwind, kein Signal für sich.</p>
+   <div class="scroll"><div class="heat" id="heat"></div></div>
+  </div>
+  <div>
+   <h2>Relative Performance</h2>
+   <p class="note" id="perfnote">Mehr- oder Minderrendite gegenüber der Benchmark in den letzten 4 Wochen, in Prozentpunkten. Bestätigt oder widerspricht dem Rad.</p>
+   <div class="bars" id="flows"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in main">
+  <div>
+   <h2>Eine Ebene höher: Regionen und Anlageklassen</h2>
+   <p class="note" id="crossnote">Gleiche Logik gegen den MSCI All Country World. Liquidität fließt nicht nur zwischen Sektoren, sondern auch in Anleihen, Gold, Rohstoffe oder bleibt in Cash.</p>
+   <svg id="rrg2" role="img" aria-label="Rotationsrad der Regionen und Anlageklassen"></svg>
+   <p id="crosstitle" style="margin-top:10px;font-weight:600"></p>
+  </div>
+  <div>
+   <h3>So liest man das Rad</h3>
+   <ul class="list">
+    <li><b>Führend</b><small>stark und wird stärker</small></li>
+    <li><b>Schwächer werdend</b><small>noch stark, Momentum kippt</small></li>
+    <li><b>Nachzügler</b><small>schwach, Geld fließt ab</small></li>
+    <li><b>Erholung</b><small>noch schwach, Momentum dreht</small></li>
+   </ul>
+   <p class="note" style="margin-top:12px">Wichtig: „führend“ heißt nur besser als der Markt. Fällt der ganze Markt, kann ein führender Sektor trotzdem Geld verlieren. Deshalb steht das Liquiditäts-Regime oben.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt method">
+ <div class="in">
+  <h2>Methodik und Datenquellen</h2>
+  <dl>
+   <dt>Kurse</dt><dd>Tagesschlusskurse von Sektor-, Länder- und Anlageklassen-ETFs über Yahoo Finance, ersatzweise Stooq. USA: SPDR-Sektor-ETFs gegen SPY. Europa: iShares STOXX Europe 600 Sektor-ETFs (Xetra) gegen den STOXX Europe 600. EM: Länder-ETFs gegen EEM, weil es kaum EM-Sektor-ETFs mit langer Historie gibt.</dd>
+   <dt>Rotationsrad</dt><dd id="m-rrg"></dd>
+   <dt>Saisonalität</dt><dd id="m-season"></dd>
+   <dt>Liquiditäts-Regime</dt><dd id="m-regime"></dd>
+   <dt>Konjunkturuhr</dt><dd>Jede Phase bekommt einen Score aus RS-Ratio und Momentum der typischen Sektoren. Der Zeiger ist der gewichtete Mittelwert. Eine Schätzung aus Kursen, kein Makro-Modell.</dd>
+   <dt>Aktualisierung</dt><dd>Ein GitHub-Actions-Job rechnet werktags nach US-Börsenschluss alles neu und veröffentlicht die Seite. Rohdaten: <a href="data/latest.json">data/latest.json</a>.</dd>
+   <dt>Noch offen</dt><dd>ETF-Fondsflüsse (keine freie Quelle), Gewinnrevisionen, Bewertung und Positionierung, Währungssicht EUR/USD, Backtest der Signale.</dd>
+  </dl>
+  <p class="err" id="errs"></p>
+  <p class="note">Keine Anlageberatung. Rotation und Saisonalität sind nachlaufend und statistisch schwach.</p>
+ </div>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>
