@@ -91,3 +91,8 @@ def test_headline():
     t, s = C.headline(items, "sektoren")
     assert "Banken" in t and "Tech" in t
     assert "Energie" in s
+
+
+def test_headline_singular():
+    t, _ = C.headline([{"name": "Südkorea", "quadrant": "erholung", "ratio": 99}], "laender")
+    assert t == "Südkorea dreht nach oben"

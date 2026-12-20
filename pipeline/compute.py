@@ -158,12 +158,13 @@ def headline(items: list[dict], kind: str) -> tuple[str, str]:
     q = {k: sorted([i for i in items if i["quadrant"] == k], key=lambda i: -i["ratio"]) for k in QUADRANTS}
     names = lambda lst, n=2: " und ".join(i["name"] for i in lst[:n])  # noqa: E731
     lead, weak, imp = q["fuehrend"], q["schwaecher"], q["erholung"]
+    pl = lambda lst, sg, plr: sg if len(lst[:2]) == 1 else plr  # noqa: E731
     if lead and weak:
         title = f"Geld fließt in {names(lead)}, {names(weak, 1)} verliert Schwung"
     elif lead:
-        title = f"{names(lead)} führen die Rotation an"
+        title = f"{names(lead)} {pl(lead, 'führt', 'führen')} die Rotation an"
     elif imp:
-        title = f"{names(imp)} drehen nach oben"
+        title = f"{names(imp)} {pl(imp, 'dreht', 'drehen')} nach oben"
     else:
         title = "Keine klare Führung, der Markt rotiert"
     parts = []
