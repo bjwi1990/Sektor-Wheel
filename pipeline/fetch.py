@@ -21,12 +21,12 @@ log = logging.getLogger(__name__)
 UA = {"User-Agent": "sektor-wheel-datenjob/1.0"}
 
 
-def _get(url: str, tries: int = 3) -> bytes:
+def _get(url: str, tries: int = 2, timeout: int = 25) -> bytes:
     last = None
     for i in range(tries):
         try:
             req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return r.read()
         except Exception as e:  # noqa: BLE001 - Netzwerkfehler aller Art
             last = e
@@ -96,11 +96,15 @@ def fred_series(series_id: str, start: str) -> pd.Series:
 
 
 def load_fred(ids: list[str], start: str) -> tuple[dict[str, pd.Series], list[str]]:
-    out, errors = {}, []
+    out, errors, fails = {}, [], 0
     for i in ids:
+        if fails >= 2 and not out:
+            errors.append(f"FRED-Reihe {i} übersprungen (FRED nicht erreichbar, FRED_API_KEY setzen)")
+            continue
         try:
             out[i] = fred_series(i, start)
         except Exception as e:  # noqa: BLE001
+            fails += 1
             log.warning("FRED %s: %s", i, e)
             errors.append(f"FRED-Reihe {i} fehlt")
     return out, errors
