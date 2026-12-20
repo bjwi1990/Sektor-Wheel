@@ -1,7 +1,6 @@
 """Universum, Datenquellen und Parameter des Sektor-Wheels.
 
-Tickers sind Yahoo-Finance-Symbole. Für Stooq wird das Symbol automatisch
-umgesetzt (siehe fetch.stooq_symbol), z. B. XLK -> xlk.us, EXV3.DE -> exv3.de.
+Tickers sind Yahoo-Finance-Symbole (Xetra-Werte mit Endung .DE).
 """
 
 # --- Parameter der Rotationsrechnung (RRG-Näherung) -------------------------

@@ -8,7 +8,7 @@ Statische Website auf GitHub Pages, Daten kommen aus einem täglichen GitHub-Act
 ```
 pipeline/       Python-Datenjob
   config.py     Universum (ETFs je Region), FRED-Reihen, Parameter
-  fetch.py      Kurse von Yahoo Finance (Fallback Stooq), FRED-CSV ohne API-Key
+  fetch.py      Kurse von Yahoo Finance, FRED per API-Key oder CSV-Export
   compute.py    RS-Ratio/RS-Momentum, Saisonalität, Regime, Konjunkturuhr
   build.py      rechnet alles und schreibt site/data/latest.json
 site/           statisches Frontend (index.html, app.js, style.css), liest nur das JSON
@@ -20,8 +20,8 @@ tests/          Unit-Tests für die Rechenlogik
 
 | Was | Quelle | Hinweis |
 |---|---|---|
-| Sektor-/Länder-/Anlageklassen-ETFs | Yahoo Finance via `yfinance`, Fallback Stooq | inoffiziell, kann ausfallen |
-| Fed-Bilanz, TGA, Reverse Repo, Dollar, Realzins, Zinskurve, Spreads, VIX, EZB-Bilanz | FRED (St. Louis Fed) | offiziell, ohne Key über `fredgraph.csv` |
+| Sektor-/Länder-/Anlageklassen-ETFs | Yahoo Finance via `yfinance` | inoffiziell, kann ausfallen |
+| Fed-Bilanz, TGA, Reverse Repo, Dollar, Realzins, Zinskurve, Spreads, VIX, EZB-Bilanz | FRED (St. Louis Fed) | offiziell; mit Secret `FRED_API_KEY` über die API, sonst CSV-Export |
 
 Universum: USA = SPDR-Sektor-ETFs gegen SPY, Europa = iShares STOXX Europe 600 Sektor-ETFs (Xetra) gegen EXSA,
 EM = Länder-ETFs gegen EEM, Anlageklassen gegen ACWI. Anpassen in `pipeline/config.py`.
@@ -39,7 +39,10 @@ python -m http.server -d site 8000   # dann http://localhost:8000
 ## Einmalige Einrichtung auf GitHub
 
 1. Settings → Pages → Source: **GitHub Actions**.
-2. Actions → „Daten aktualisieren und Seite veröffentlichen“ → **Run workflow**.
+2. Kostenlosen FRED-API-Key holen (https://fred.stlouisfed.org/docs/api/api_key.html) und unter
+   Settings → Secrets and variables → Actions als Secret `FRED_API_KEY` speichern.
+   Ohne Key wird der CSV-Export versucht, den FRED aber für manche Cloud-Netze sperrt.
+3. Actions → „Daten aktualisieren und Seite veröffentlichen“ → **Run workflow**.
 
 ## Methodik in Kürze
 

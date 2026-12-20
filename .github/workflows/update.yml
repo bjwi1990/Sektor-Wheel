@@ -31,6 +31,8 @@ jobs:
       - name: Tests
         run: python -m pytest -q
       - name: Datenjob
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python -m pipeline.build
       - name: Daten ins Repo committen
         run: |
